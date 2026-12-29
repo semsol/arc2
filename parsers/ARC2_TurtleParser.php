@@ -564,8 +564,13 @@ class ARC2_TurtleParser extends ARC2_RDFParser
             $r = $sub_r;
             if ((list($sub_r, $sub_v) = $this->xLANGTAG($sub_v)) && $sub_r) {
                 $r['lang'] = $sub_r;
-            } elseif (!$this->x('\s', $sub_v) && ($sub_r = $this->x('\^\^', $sub_v)) && (list($sub_r, $sub_v) = $this->xIRIref($sub_r[1])) && $sub_r[1]) {
-                $r['datatype'] = $sub_r;
+            } elseif (!$this->x('\s', $sub_v) && ($sub_r = $this->x('\^\^', $sub_v))) {
+                list($datatype, $sub_v) = $this->xIRIref($sub_r[1]);
+                if (0 === $datatype) {
+                    // The datatype may continue in the next read. Retry the whole literal.
+                    return [0, $v];
+                }
+                $r['datatype'] = $datatype;
             }
 
             return [$r, $sub_v];
