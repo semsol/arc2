@@ -180,7 +180,7 @@ class ARC2_TurtleParser extends ARC2_RDFParser
             $this->unparsed_code = $m[2];
         }
         if ($this->unparsed_code && !$this->getErrors()) {
-            $rest = preg_replace('/[\x0a|\x0d]/i', ' ', substr($this->unparsed_code, 0, 30));
+            $rest = preg_replace('/[\x0a|\x0d]/i', ' ', substr(ltrim($this->unparsed_code), 0, 30));
             if (trim($rest)) {
                 $this->addError('Could not parse "'.$rest.'"');
             }

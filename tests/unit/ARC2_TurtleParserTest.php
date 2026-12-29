@@ -29,6 +29,16 @@ class ARC2_TurtleParserTest extends ARC2_TestCase
         $this->assertSame($data, $parser->getUnparsedCode());
     }
 
+    public function testIncompleteDatatypeAfterLeadingWhitespace(): void
+    {
+        $tail = str_repeat(' ', 30).'<urn:s> <urn:p> "FOO"^^<urn:t';
+        $parser = $this->parse('<urn:a> <urn:q> "ok" .'.$tail);
+
+        $this->assertNotEmpty($parser->getErrors());
+        $this->assertSame(['ok'], array_column($parser->getTriples(), 'o'));
+        $this->assertSame($tail, $parser->getUnparsedCode());
+    }
+
     private function parse(string $data): \ARC2_TurtleParser
     {
         $parser = \ARC2::getTurtleParser();
